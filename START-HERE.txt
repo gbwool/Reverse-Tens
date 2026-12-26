@@ -1,0 +1,71 @@
+REVERSE TENS
+Publishing guide
+
+Unzip reverse-tens.zip first. On Windows right-click it and choose Extract All. On a Mac double-click it. The game is already built. No install, terminal, payment or build command is needed to publish.
+
+WHAT GOES WHERE
+
+The public website needs index.html, puzzles.js, privacy.html and terms.html in the same folder. Keep their names in lowercase. Tests are optional. Keep tests.html, this guide and Code.gs on your computer. Code.gs goes into Google Apps Script. Keep the Google Sheet private.
+
+1   TRY IT ON YOUR COMPUTER
+
+• Optional check-appendix.html compares the original appendix text with the bundled data on your computer. Keep it private. If you want to review every field, paste the appendix from DAY 1 through the final Checked line and click Compare. If you choose to use the pasted data, save the offered copy of puzzles.js, replace the original, and rerun tests.html. Only use your own trusted text.
+• Double-click tests.html. Wait for the pass and failure totals. It uses the game's puzzles.js. Open it in a browser such as Chrome if your computer asks.
+• Double-click index.html and close How to play. Before December 27, 2026 you should see a countdown. To try a puzzle, add ?date=2026-12-27 right after index.html in your browser address bar and press Enter. Use ?date=2027-02-21 to try Day 57. A practice date starts at noon and the clock runs from there.
+• Alternatively, open index.html with a plain text editor. Near the top, put 2026-12-27 inside the empty quotes after TEST_DATE. Save and refresh. Clear this setting before you publish. It only works on file URLs, localhost or loopback addresses. All local games use separate storage and make no Google requests.
+• For a fresh test use a new private window. Some browsers restrict storage for local files. The optional automatic browser layout and two-window tests run on localhost only. If Python is already installed, open a terminal in the extracted folder, run python3 -m http.server 8000 --bind 127.0.0.1 and visit http://localhost:8000/tests.html. On Windows use py instead of python3. Press Ctrl+C in that terminal to stop the server. You can skip this entire optional step.
+• Never give players a file URL or a localhost link. These only work on your computer.
+
+2   GIVE THE GAME A PUBLIC ADDRESS
+
+1. Go to https://github.com/ and click Sign up. Enter your email, choose a password and username, complete the check and verify your email. If you have an account, sign in. Use a username you're comfortable sharing publicly.
+2. Click the + at the top right, then New repository. Or go to https://github.com/new. Choose your own account as Owner.
+3. Type reverse-tens for Repository name. Choose Public and turn on Add README. Leave the other choices at their defaults. Click Create repository.
+4. On the Code tab, select Add file, then Upload files. Drag in just index.html, puzzles.js, privacy.html and terms.html. Select the actual files inside the extracted folder. Don't upload the ZIP or a folder. Click Commit changes, select direct commit to main if prompted, and confirm.
+5. Click Settings in the repository's own top menu. It can be under the … menu. On the left, under Code and automation, click Pages.
+6. Under Build and deployment, choose Deploy from a branch. Choose main in the branch menu and / (root) in the folder menu. Click Save.
+7. Give GitHub up to ten minutes. Refresh Settings → Pages. Click Visit site. Copy the address, including the final slash. For a normal account it looks like https://YOUR-USERNAME.github.io/reverse-tens/
+8. If it shows 404, check that index.html sits beside README.md in the Code tab and that the latest Pages job on the Actions tab has a green check. Wait for that job to finish.
+9. The game can be played without Google. With the site setting blank it uses its current directory as the share link. Wait to text friends until you've finished the remaining steps.
+
+3   CONNECT GOOGLE FOR GROUP STATS
+
+1. Sign into your Google account and go to https://sheets.new. Click Untitled spreadsheet and name it Reverse Tens Results. Leave Share → General access set to Restricted. Never publish or share this spreadsheet.
+2. In that sheet click Extensions → Apps Script. If it opens another tab, move to it. Click Untitled project, name it Reverse Tens and click Rename.
+3. Open the downloaded Code.gs in a plain text editor, such as Notepad or a code editor. Select all and copy. In the Apps Script editor click Code.gs, select all the sample text, paste, then click Save project. The very long line contains the scoring rules. Copy the entire file.
+4. Select setup in the function dropdown next to Run. Click Run once. This connects the script to the spreadsheet you opened it from. Choose Review permissions, choose the same account and review the requested access. Approve only your own project. If Google shows an unverified app warning, verify that you created this project and recognize the code before using Advanced → Go to Reverse Tens and Allow. Stop if an administrator blocks access. After setup succeeds you should see Execution completed.
+5. At the top right click Deploy → New deployment. Click the gear beside Select type and choose Web app. Enter Reverse Tens v1 as the description. Set Execute as to Me. Set Who has access to Anyone. This is different from Anyone with a Google account. Click Deploy. Review and authorize if prompted.
+6. If Anyone is missing, a managed school account may restrict public web apps. Use a personal Google account where allowed or leave stats off. Do not make the spreadsheet public.
+7. Copy the Web app URL ending in /exec, then click Done. Do not copy the deployment ID, spreadsheet address, editor address or /dev link. Visiting the endpoint directly in a browser is not a valid test. It accepts POST only.
+
+4   PUT BOTH LINKS INTO THE GAME
+
+1. Go back to the GitHub repository. On the Code tab click index.html, then click the pencil icon Edit this file.
+2. Near the top find SITE_LINK and SCRIPT_LINK. Paste your GitHub Pages address between the two quotes on the SITE_LINK line. Paste the Google /exec address between the two quotes on the SCRIPT_LINK line. Leave the quotes and semicolons there. Leave TEST_DATE empty. Never paste your password, spreadsheet ID or Google access token.
+3. Click Commit changes, choose Commit directly to the main branch and confirm. Wait for the Pages job to finish. Refresh your site. Text friends only the GitHub Pages URL.
+4. If no one sees group results, check the /exec link, Anyone access and Apps Script → Executions. An old deployment can keep running old code. See the update instructions below.
+
+5   SHORT PHONE CHECKLIST
+
+□ Open the public address in Safari on an iPhone and Chrome on Android. Check the instructions, dark mode, both footer links and the Back to game link.
+□ On an active day, bring up the keyboard and submit a guess. Verify the input stays in view. Refresh halfway through. Close and reopen the tab after finishing. The same result should remain.
+□ Check the countdown after a win and loss. Leave a tab open across local midnight. On Day 57 the game ends with New puzzles coming soon.
+□ Tap Share and then cancel. Try Share again and choose a messaging app. Try Copy, Text and Email. Check the draft contains five symbols and one site link with no guesses or clues. You can discard the draft.
+□ After a real game, open the private spreadsheet. Look for a Day tab with four columns containing day, random ID, guesses in a JSON array and result. Refreshing must not add another row. Have two friends finish at the same time. Confirm both appear. After five different devices finish the same day, refresh after 20 seconds to check totals.
+□ If Google is unavailable, gameplay should continue. A later visit retries unsent games. Local practice never submits results.
+
+6   UPDATES, LIMITS AND PRIVACY
+
+• To edit a page later, use the GitHub pencil again. To replace files, use Add file → Upload files with the same names, commit and wait for Pages. Keep a copy of your two settings. Don't overwrite them with blank settings during an update.
+• For a server update, replace Code.gs in the same project, save, then choose Deploy → Manage deployments → your web app → pencil → Version → New version → Deploy. This keeps your /exec address. If it changes, update SCRIPT_LINK. Keep the client and server rules in sync.
+• Google's current documentation lists 6 minutes per script execution, 30 simultaneous executions per user, 1,000 per script. Google Drive Help lists up to 20 million cells or 100 MB per spreadsheet. These can change. Executing as the owner can make the per-user limit important before the per-script limit. This is best for a small group. A lock serializes writes and a 20-second cache can briefly lag behind new results.
+• Only finished rounds count. One player means one random browser ID, not a verified person. Clearing site data or changing browsers resets that identity. A public endpoint can receive fabricated submissions. Don't use these scores for prizes. Raw guesses are visible to the sheet owner. Only game-defined labels and skips appear publicly. Unmatched text stays private. Keep the sheet restricted and delete it when you no longer need the data.
+• Progress needs browser storage to persist. If storage is blocked, the game can run in memory only. Clearing site data deletes local progress. Private windows can forget scores when closed.
+• Base64 disguises the list data from a casual glance. Anyone who inspects the code can decode it. Device dates control the game, so changing the device clock can reveal future days. The public site ignores the practice date setting.
+• Dates, source links and measurement notes come from the provided appendix. The displayed checked date is the supplied date. The game doesn't fetch or refresh rankings.
+
+Official help
+https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+https://developers.google.com/apps-script/guides/web
+https://developers.google.com/apps-script/guides/services/quotas
+https://support.google.com/drive/answer/37603

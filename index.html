@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<title>REVERSE TENS · Daily ranking game</title>
+<script>
+const SITE_LINK = ""; // Your https://...github.io/reverse-tens/ address
+const SCRIPT_LINK = ""; // Your Apps Script /exec address
+const TEST_DATE = ""; // YYYY-MM-DD, local only
+</script>
+<style>
+*{box-sizing:border-box}body{--paper:#fff;--ink:#171819;--line:#d3d6da;--soft:#f4f5f6;--sub:#555b60;--accent:#336c32;--green:#6aaa64;--yellow:#c9b458;--gray:#787c7e;--orange:#ec9448;margin:0;background:var(--paper);color:var(--ink);font:16px/1.42 Arial,sans-serif}
+body.dark{--paper:#141516;--ink:#f8f8f8;--soft:#242628;--line:#434649;--sub:#c6c8cc;--accent:#91d38c;color-scheme:dark}
+header{border-block:1px solid var(--line)}nav,main{width:min(100% - 28px,488px);margin:auto}nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:66px;width:min(100% - 12px,650px)}
+h1,h2,h3,p{margin:0}h1{font:1000 clamp(18px,5.7vw,33px)/1 Arial,sans-serif;letter-spacing:-.01em;word-spacing:.06em}
+button,.button,input,textarea{border-radius:0;font:inherit;color:inherit;border:0}button,.button{font-weight:bold;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--soft);min-height:44px;padding:0 14px;text-decoration:none;touch-action:manipulation}
+button:hover,.button:hover{filter:brightness(.94)}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.icon{background:none;width:clamp(34px,10.6vw,46px);padding:0}svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.primary{background:var(--green);color:#101c10;font-weight:800}.wide{width:100%}
+.right{justify-self:end;display:flex}.spread,.row,.line,.bar,.actions{display:flex;align-items:center;gap:8px}.spread{justify-content:space-between}
+main{padding:18px 0 56px}h2{font-size:24px;letter-spacing:-.7px;line-height:1.15}h3{font-size:18px;margin:20px 0 10px}small,.note{font-size:13px;color:var(--sub)}.kicker{font-size:12px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase;color:var(--accent)}
+#board{list-style:none;padding:0;margin:14px 0}.row{gap:0;min-height:clamp(32px,4.9svh,44px);border:1px solid var(--line);font-size:15px;font-weight:600;margin:4px 0;background:var(--soft)}
+.rank{align-self:stretch;display:grid;place-items:center;flex:none;width:39px;border-right:1px solid var(--line);color:var(--sub);font-size:14px;font-weight:bold}
+.row svg{width:15px;height:15px;color:var(--gray);margin:auto;position:relative;left:-19px}
+.open{background:var(--paper);border-color:var(--green)}.open .rank{background:var(--green);color:#102010;border:none}
+.entry{padding:5px 10px;flex:1;overflow-wrap:anywhere}.row small{text-align:right;max-width:40%;padding:4px 8px 4px 0}
+.flip{animation:turn .45s ease both}@keyframes turn{from{transform:perspective(500px) rotateX(-90deg);opacity:0}to{transform:none}}
+input,textarea{padding:11px;background:var(--paper);border:2px solid var(--gray);flex:1;min-width:0;width:100%;font-size:16px}input{scroll-margin:60px}
+#skip,.actions{margin-top:8px}.actions>*{flex:1}.line .primary{height:46px;padding:0 20px}
+#notice,#copied{color:var(--accent);font-size:14px;font-weight:bold;margin:6px 0}#history>div{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.tag{padding:3px 7px;font-size:13px;font-weight:bold;white-space:nowrap;color:#121212}.s0,.s4{background:var(--gray);color:white}.s1{background:var(--yellow)}.s2{background:var(--orange)}.s3{background:var(--green)}
+a{color:var(--accent)}#end,#meta,#community{margin:14px 0}#end .primary{font-size:18px;margin-top:14px;height:50px}#community p,#meta p,dialog p{margin:10px 0}#community{border-top:1px solid var(--line);overflow-wrap:anywhere}
+dialog{background:var(--paper);color:inherit;border:1px solid var(--line);width:min(430px,94%);max-height:92dvh;padding:22px;box-shadow:0 10px 50px #0002}
+dialog::backdrop{background:#181b1e55}.bar{margin:6px 0;font-size:14px}.bar span{background:var(--gray);min-width:32px;text-align:right;padding:4px 8px;font-weight:bold;color:white}.bar .mine{background:var(--green);color:#101910}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;margin:16px 0;font-size:12px}.nums b{display:block;font-size:28px}
+#wait{text-align:center;padding-top:clamp(30px,9svh,110px)}#wait h2{font-size:clamp(24px,6vw,34px);margin:10px auto 24px;max-width:350px;letter-spacing:-1.3px}
+.tiles,.clock{display:flex;justify-content:center;gap:5px;margin:24px auto}.tiles b{width:49px;height:49px;display:grid;place-items:center;font-size:26px;animation:turn .45s ease both}.tiles b:nth-child(2){animation-delay:.1s}.tiles b:last-child{animation-delay:.2s}
+.clock{gap:10px;border-block:1px solid var(--line);padding:24px 0;max-width:390px}.clock div{flex:1;font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:var(--sub)}.clock b{display:block;font-size:clamp(30px,9vw,46px);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
+#wait p{max-width:310px;margin:12px auto;color:var(--sub)}#wait button{margin:12px auto;min-width:185px}
+[hidden]{display:none!important}@media(max-width:360px){nav{min-height:54px}.entry{font-size:14px}dialog{padding:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+footer{border-top:1px solid var(--line);padding:18px;text-align:center;font-size:14px}footer a{display:inline-block;padding:10px;color:var(--sub)}
+#next{margin:14px 0;text-align:center;font-size:15px;font-weight:bold;font-variant-numeric:tabular-nums}
+</style></head>
+<body>
+<header><nav aria-label="Game controls">
+<button class="icon" aria-label="How to play" title="How to play" id="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9 9a3 3 0 1 1 4.4 2.7Q12 12.4 12 14m0 3v.1"/></svg></button>
+<h1>REVERSE TENS</h1><div class="right">
+<button class="icon" aria-label="Stats" title="Stats" id="stats"><svg viewBox="0 0 24 24"><path d="M2 21V10h6v11zm6 0V3h7v18zm7 0V7h6v14z"/></svg></button>
+<button class="icon" aria-label="Dark mode" title="Dark mode" id="mode"><svg viewBox="0 0 24 24"><path d="M21 14A9.5 9.5 0 0 1 10 3a8 8 0 0 0 11 11Z"/></svg></button>
+</div></nav></header>
+<main>
+<section id="wait" hidden><div class="tiles" aria-hidden="true"><b class="s0">10</b><b class="s1">9</b><b class="s3">?</b></div>
+<div class="kicker">Daily ranking game</div><h2 id="coming"></h2><div id="clock" class="clock"></div>
+<p>Start at the bottom of a mystery top ten. Can you name the category in five guesses?</p>
+<button class="primary" id="learn">How to play</button></section>
+<section id="play" hidden>
+<div class="spread"><span class="kicker" id="day"></span><strong id="turn"></strong></div>
+<h2 id="prompt" style="margin-top:6px">What’s the ranking?</h2>
+<div id="end" hidden>
+<button id="share" class="primary wide">Share</button>
+<div class="actions"><button id="copy">Copy</button><a class="button" id="sms">Text</a><a class="button" id="email">Email</a></div>
+<div id="copied" role="status"></div><textarea id="manual" rows="6" readonly hidden aria-label="Copy your results"></textarea><div id="next" role="timer"></div></div>
+<ol id="board"></ol>
+<form id="form"><div class="line"><input id="guess" aria-label="What is the list ranking?" placeholder="Guess the category" autocomplete="off" enterkeyhint="go"><button class="primary">Guess</button></div>
+<button id="skip" type="button" class="wide">Skip and reveal next</button>
+</form>
+<div id="notice" role="status"></div>
+<div id="history"></div><div id="meta" class="note"></div>
+<section id="community" hidden><h3>What everyone else guessed</h3><div id="global" aria-live="polite"></div></section>
+<p class="note">Guesses are saved anonymously for group stats. Leave out personal details.</p>
+</section><p class="note" id="warning"></p>
+</main><footer><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms of use</a></footer>
+<dialog id="dialog" aria-labelledby="heading"><div class="spread"><h2 id="heading"></h2><button class="icon" aria-label="Close" id="close">✕</button></div>
+<div id="guide"><p>Guess what a secret top ten is ranking. You get <b>five tries</b>, starting with #10 and #9.</p>
+<div class="row open"><span class="rank">9</span><span class="entry">September</span></div><div class="row open"><span class="rank">10</span><span class="entry">October</span></div>
+<p>For example, try <b>months in calendar order</b>. Describe the ranking in your own words.</p>
+<p>A miss or skip uses one try and unlocks two more clues. After your first guess, look for Closer, Farther or Same distance.</p>
+<p><b>❌ Cold</b> · Try a different topic<br><b>🟨 Warm</b> · Related topic<br><b>🟧 Very close</b> · Check the measure<br><b>✅ Correct</b> · You got it!</p>
+<p class="note">New puzzle at local midnight. Guesses are saved anonymously. Avoid personal details.</p><button id="got" class="primary wide">Got it</button></div>
+<div id="numbers"></div></dialog>
+<script src="puzzles.js"></script><script>
+'use strict'
+const $=id=>document.getElementById(id)
+const local=location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)
+const test=local&&(new URLSearchParams(location.search).get('date')||TEST_DATE)
+const offset=test&&Number.isFinite(Date.parse(test+'T12:00:00'))?new Date(test+'T12:00:00')-Date.now():0
+const today=()=>new Date(Date.now()+offset)
+const link=SITE_LINK||(local?'':new URL('./',location.href).href)
+const suite=local&&new URLSearchParams(location.search).get('suite')
+const prefix=suite&&/^check[0-9]+$/.test(suite)?suite+':':local?'rt-practice:':'rt:'
+const memory=new Map()
+let day,g,shareText,player
+function save(k,v){
+ memory.set(k,v)
+ try{localStorage.setItem(prefix+k,JSON.stringify(v))}
+ catch{$('warning').textContent='Storage blocked. Progress may disappear when you leave.'}
+}
+function read(k){
+ try{return JSON.parse(localStorage.getItem(prefix+k))??memory.get(k)}
+ catch{return memory.get(k)}
+}
+function load(d){return restore(d,read('day'+d))}
+function totals(){return stats(day,d=>load(d).result)}
+function add(el,tag,value,cls=''){
+ const n=document.createElement(tag);n.textContent=value;n.className=cls;el.append(n);return n
+}
+function chart(el,counts,mine){
+ const max=Math.max(1,...counts)
+ counts.forEach((n,i)=>{
+ const b=add(el,'div','','bar')
+ add(b,'b',i+1)
+ const bar=add(b,'span',n,mine===i+1?'mine':'')
+ bar.style.width=76*n/max+'%'
+ if(mine===i+1)add(b,'strong','You')
+ })
+}
+function show(help){
+ $('guide').hidden=!help
+ $('heading').textContent=help?'How to play':'Statistics'
+ const panel=$('numbers');panel.replaceChildren()
+ if(help)save('help',true)
+ else{
+ const s=totals(),row=add(panel,'div','','nums')
+ ;['Played','Win %','Streak','Best'].forEach((x,i)=>{
+ const item=add(row,'div','');add(item,'b',[s.played,s.pct,s.current,s.best][i]);item.append(x)
+ })
+ add(panel,'h3','Guess distribution');chart(panel,s.bars,g?.result)
+ }
+ $('dialog').showModal()
+}
+$('help').onclick=$('learn').onclick=()=>show(true)
+$('got').onclick=$('close').onclick=()=>$('dialog').close()
+$('stats').onclick=()=>show(false)
+function theme(dark){
+ document.body.classList.toggle('dark',!!dark)
+ $('mode').setAttribute('aria-pressed',String(!!dark))
+}
+theme(read('dark'))
+$('mode').onclick=()=>{let d=!document.body.classList.contains('dark');theme(d);save('dark',d)}
+function distance(i){
+ let score=g.scores[i],prev=g.scores.slice(0,i).filter(x=>x!==4).pop()
+ return prev===undefined||score===4?'':score>prev?'Closer':score<prev?'Farther':'Same distance'
+}
+function render(previous=0){
+ const p=puzzles[day-1]
+ $('day').textContent='Day '+day+' / 57'
+ $('turn').textContent=g.done?(g.result==='X'?'Missed':'Solved')+' · '+g.result+'/5':'Guess '+(g.scores.length+1)+' of 5'
+ $('prompt').textContent=g.done?p.title:'What’s the ranking?'
+ $('form').hidden=g.done
+ $('end').hidden=$('community').hidden=!g.done
+ $('skip').textContent=g.guesses.length===4?'Skip and finish':'Skip and reveal next'
+ for(let id of ['board','history','meta','global'])$(id).replaceChildren()
+ for(let {rank,name,value} of p.entries){
+ const open=rank>10-g.visible,row=add($('board'),'li','',open?'row open':'row')
+ add(row,'span',rank,'rank')
+ if(!open){
+ row.setAttribute('aria-label','Rank '+rank+', locked')
+ row.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>')
+ }else{
+ add(row,'span',name,'entry')
+ if(g.done)add(row,'small',value)
+ if(rank<=10-previous){row.classList.add('flip');row.style.animationDelay=(10-previous-rank)*55+'ms'}
+ }
+ }
+ g.guesses.forEach((x,i)=>{
+ const row=add($('history'),'div','','spread'),s=g.scores[i],left=add(row,'div','')
+ add(left,'b',(i+1)+'. '+(x??'Skip'))
+ if(distance(i))add(left,'div',distance(i),'note')
+ add(row,'span',symbols[s]+' '+names[s],'tag s'+s)
+ })
+ const last=g.scores.length-1
+ $('notice').textContent=last<0?'':names[g.scores[last]]+' '+distance(last)+(g.done?' · '+p.title+' · '+g.result+'/5':' · '+g.visible+' clues visible')
+ if(g.done){
+ nextPuzzle(today())
+ add($('meta'),'p','Measured by: '+p.measured)
+ const source=add($('meta'),'a',p.source);source.href=p.url;source.target='_blank';source.rel='noopener noreferrer'
+ add($('meta'),'p','Checked '+p.checked)
+ shareText=message(g,totals().current,link)
+ ;[$('sms').href,$('email').href]=shareLinks(shareText)
+ $('global').textContent='Stats unavailable.'
+ sync()
+ if(previous){$('share').focus({preventScroll:true});window.scrollTo(0,0)}
+ }
+}
+function nextPuzzle(now){
+ const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
+ const sec=Math.ceil((midnight-now)/1000)
+ $('next').textContent=day===57?'New puzzles coming soon.':'Next puzzle in '+[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(v=>String(v).padStart(2,'0')).join(':')+' · Local midnight'
+}
+function tick(){
+ const now=today(),n=dayOf(now)
+ if(n!==day){
+ day=n;g=null
+ if($('dialog').open)$('dialog').close()
+ $('manual').hidden=true;$('copied').textContent=$('guess').value=''
+ $('play').hidden=n<1||n>57;$('wait').hidden=!$('play').hidden
+ if($('play').hidden){
+ $('coming').textContent=n<1?'Day 1 starts December 27':'New puzzles coming soon.'
+ $('clock').hidden=n>57
+ }else{g=load(day);render()}
+ }
+ if(g?.done)nextPuzzle(now)
+ if(n<1){
+ let left=Math.ceil((new Date(2026,11,27)-now)/1000)
+ $('clock').replaceChildren()
+ ;['Days','Hours','Minutes','Seconds'].forEach((name,i)=>{
+ let box=add($('clock'),'div','')
+ add(box,'b',String(Math.floor(left/[86400,3600,60,1][i])%[Infinity,24,60,60][i]).padStart(2,'0'));box.append(name)
+ })
+ }
+}
+function refresh(){
+ tick()
+ if(g){const latest=load(day);if(JSON.stringify(g.guesses)!==JSON.stringify(latest.guesses)){g=latest;render()}}
+}
+let busy=false
+async function submit(x){
+ if(busy||!g||g.done)return
+ busy=true
+ const old=day,count=g.guesses.length
+ function commit(){
+ refresh()
+ if(!g||old!==day||g.guesses.length!==count)return
+ const next=step(g,x)
+ if(typeof next==='string'){$('notice').textContent=next;return}
+ const previous=g.visible
+ g=next;save('day'+day,g.guesses)
+ $('guess').value=''
+ render(previous)
+ if(!g.done&&x!==null)$('guess').focus()
+ }
+ try{if(navigator.locks)await navigator.locks.request(prefix+'play',commit);else commit()}
+ catch(error){if(error.name==='SecurityError')commit();else throw error}
+ finally{busy=false}
+}
+$('form').onsubmit=e=>{e.preventDefault();submit($('guess').value)}
+$('skip').onclick=()=>submit(null)
+function scrollInput(){if(document.activeElement===$('guess'))$('guess').scrollIntoView({block:'center'})}
+$('guess').onfocus=()=>setTimeout(scrollInput,300)
+window.visualViewport?.addEventListener('resize',scrollInput)
+for(const k of ['share','copy'])$(k).onclick=async()=>{
+ const value=await deliver(shareText,k==='copy',navigator)
+ $('manual').hidden=value!==shareText
+ $('copied').textContent=value===shareText?'Select and copy your result':value
+ if(value===shareText){$('manual').value=value;$('manual').focus();$('manual').select()}
+}
+function community(a){
+ let panel=$('global')
+ if(a.few){panel.textContent="Check back later for everyone's guesses.";return}
+ let solved=a.hist.reduce((x,y)=>x+y,0)
+ panel.replaceChildren()
+ add(panel,'p',a.n+' played · '+Math.round(100*solved/a.n)+'% solved')
+ chart(panel,a.hist,g.result)
+ let slower=a.n-a.hist.slice(0,g.result).reduce((x,y)=>x+y,0)
+ add(panel,'strong',g.result==='X'?(a.n-solved)+' players missed it, including you.':'You solved it faster than '+Math.round(100*slower/a.n)+'% of players.')
+ a.rounds.forEach((r,i)=>{
+ const mine=i>=g.guesses.length?'You had finished.':g.guesses[i]===null?'You skipped.':'You said “'+g.guesses[i]+'”.'
+ add(panel,'p',(i+1)+'. '+(r?'Most people said “'+r[0]+'”'+' ('+r[1]+'%). ':'No public guesses. ')+mine)
+ })
+ add(panel,'h3','Common wrong guesses')
+ add(panel,'p',a.wrong.map(([k,n])=>k+' ('+n+')').join(' · ')||'No public matches yet.')
+ add(panel,'p','Only known labels and skips appear. Percentages use everyone who took that turn.','note')
+}
+let sending=false,pending=false
+async function sync(){
+ if(local||!SCRIPT_LINK)return
+ if(sending){pending=true;return}
+ sending=true
+ try{
+ player=read('player')
+ if(!/^rt[a-f0-9]{32}$/.test(player)){
+ player='rt'+Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,'0')).join('')
+ save('player',player)
+ }
+ for(let d=Math.min(day,57);d>=1;d--){
+ const round=load(d)
+ if(!round.done||(day!==d&&read('sent'+d)))continue
+ const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),15000)
+ try{
+ const response=await fetch(SCRIPT_LINK,{method:'POST',headers:{'Content-Type':'text/plain'},credentials:'omit',signal:abort.signal,body:JSON.stringify({day:d,id:player,guesses:round.guesses,result:round.result})})
+ const data=await response.json()
+ if(!data.ok||!data.data)throw Error()
+ save('sent'+d,true)
+ if(day===d&&g?.done)community(data.data)
+ }finally{clearTimeout(timeout)}
+ }
+ }catch{if(g?.done&&!read('sent'+day))$('global').textContent='Stats unavailable. We’ll retry on your next visit.'}
+ finally{sending=false;if(pending){pending=false;sync()}}
+}
+tick()
+if(!read('help'))show(true)
+if(!g?.done)sync()
+setInterval(tick,1000)
+addEventListener('storage',refresh);addEventListener('pageshow',refresh);addEventListener('online',sync)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();sync()}})
+
+</script>
+</body></html>
